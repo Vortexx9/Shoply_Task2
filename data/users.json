@@ -1,0 +1,49 @@
+{
+  "users": [
+    {
+      "id": "user1",
+      "username": "user1",
+      "password": "password123",
+      "role": "user",
+      "name": "John Customer",
+      "email": "john@example.com",
+      "active": true
+    },
+    {
+      "id": "user2",
+      "username": "user2",
+      "password": "password123",
+      "role": "user",
+      "name": "Jane Buyer",
+      "email": "jane@example.com",
+      "active": true
+    },
+    {
+      "id": "merchant1",
+      "username": "merchant1",
+      "password": "password123",
+      "role": "merchant",
+      "name": "Tech Store",
+      "email": "tech@store.com",
+      "active": true
+    },
+    {
+      "id": "merchant2",
+      "username": "merchant2",
+      "password": "password123",
+      "role": "merchant",
+      "name": "Fashion Hub",
+      "email": "fashion@hub.com",
+      "active": true
+    },
+    {
+      "id": "admin1",
+      "username": "admin1",
+      "password": "password123",
+      "role": "admin",
+      "name": "System Admin",
+      "email": "admin@shoply.com",
+      "active": true
+    }
+  ]
+}

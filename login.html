@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Shoply</title>
+    <link rel="stylesheet" href="css/main.css">
+</head>
+
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-brand">
+                <a href="index.html" style="text-decoration: none;">
+                    <h1>Shoply</h1>
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <div class="login-container">
+        <div class="login-card">
+            <h2>Login to Shoply</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Username:</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password:</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Login</button>
+            </form>
+
+            <div class="demo-credentials">
+                <h4>Demo Credentials:</h4>
+                <div class="credential-group">
+                    <strong>User:</strong> user1 / password123
+                </div>
+                <div class="credential-group">
+                    <strong>Merchant:</strong> merchant1 / password123
+                </div>
+                <div class="credential-group">
+                    <strong>Admin:</strong> admin1 / password123
+                </div>
+            </div>
+
+            <div id="loginError" class="error-message" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+</body>
+
+</html>

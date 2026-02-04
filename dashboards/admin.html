@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Shoply</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <header class="dashboard-header">
+            <div class="nav-brand">
+                <h1>Shoply - Admin</h1>
+            </div>
+            <div class="user-info">
+                <span id="userName">Loading...</span>
+                <span id="userRole" class="user-role">ADMIN</span>
+                <button class="btn btn-danger" onclick="logout()">Logout</button>
+            </div>
+        </header>
+
+        <main class="dashboard-content">
+            <!-- Statistics Cards -->
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <h3>Total Users</h3>
+                    <div class="stat-number" id="totalUsers">0</div>
+                </div>
+                <div class="dashboard-card">
+                    <h3>Total Merchants</h3>
+                    <div class="stat-number" id="totalMerchants">0</div>
+                </div>
+                <div class="dashboard-card">
+                    <h3>Total Products</h3>
+                    <div class="stat-number" id="totalProducts">0</div>
+                </div>
+                <div class="dashboard-card">
+                    <h3>Active Users</h3>
+                    <div class="stat-number" id="activeUsers">0</div>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <div style="margin: 2rem 0;">
+                <button class="btn btn-primary" onclick="showTab('users')">Manage Users</button>
+                <button class="btn btn-primary" onclick="showTab('products')">Manage Products</button>
+                <button class="btn btn-primary" onclick="showTab('stats')">Statistics</button>
+            </div>
+
+            <!-- Users Management Tab -->
+            <div id="usersTab" class="tab-content">
+                <div class="table-container">
+                    <h3>All Users & Merchants</h3>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Username</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            <!-- Users will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Products Management Tab -->
+            <div id="productsTab" class="tab-content" style="display: none;">
+                <div class="table-container">
+                    <h3>All Products</h3>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Image</th>
+                                <th>Name</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Merchant</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productsTableBody">
+                            <!-- Products will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Statistics Tab -->
+            <div id="statsTab" class="tab-content" style="display: none;">
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <h3>Products by Category</h3>
+                        <div id="categoryStats">
+                            <!-- Category statistics will be loaded here -->
+                        </div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>Price Ranges</h3>
+                        <div id="priceStats">
+                            <!-- Price statistics will be loaded here -->
+                        </div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>Merchant Performance</h3>
+                        <div id="merchantStats">
+                            <!-- Merchant statistics will be loaded here -->
+                        </div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3>System Overview</h3>
+                        <div id="systemStats">
+                            <!-- System statistics will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/products.js"></script>
+    <script src="../js/role-guard.js"></script>
+    <script>
+        // Admin Dashboard Specific Code
+        let users = [];
+        let currentTab = 'users';
+
+        async function initAdminDashboard() {
+            // Load users data
+            await loadUsers();
+
+            // Wait for product manager to load
+            await productManager.init();
+
+            // Update statistics
+            updateStatistics();
+
+            // Load initial tab content
+            showTab('users');
+        }
+
+        async function loadUsers() {
+            try {
+                const response = await fetch('../data/users.json');
+                const data = await response.json();
+                users = data.users;
+            } catch (error) {
+                console.error('Error loading users:', error);
+                users = [];
+            }
+        }
+
+        function updateStatistics() {
+            const totalUsers = users.filter(u => u.role === 'user').length;
+            const totalMerchants = users.filter(u => u.role === 'merchant').length;
+            const totalProducts = productManager.getAllProducts().length;
+            const activeUsers = users.filter(u => u.active).length;
+
+            document.getElementById('totalUsers').textContent = totalUsers;
+            document.getElementById('totalMerchants').textContent = totalMerchants;
+            document.getElementById('totalProducts').textContent = totalProducts;
+            document.getElementById('activeUsers').textContent = activeUsers;
+        }
+
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.style.display = 'none';
+            });
+
+            // Show selected tab
+            document.getElementById(tabName + 'Tab').style.display = 'block';
+            currentTab = tabName;
+
+            // Load tab content
+            switch (tabName) {
+                case 'users':
+                    loadUsersTable();
+                    break;
+                case 'products':
+                    loadProductsTable();
+                    break;
+                case 'stats':
+                    loadStatistics();
+                    break;
+            }
+        }
+
+        function loadUsersTable() {
+            const tableBody = document.getElementById('usersTableBody');
+
+            tableBody.innerHTML = users.map(user => `
+                <tr>
+                    <td>${user.id}</td>
+                    <td>${user.name}</td>
+                    <td>${user.username}</td>
+                    <td>
+                        <span class="user-role role-${user.role}">${user.role.toUpperCase()}</span>
+                    </td>
+                    <td>
+                        <span class="status-badge ${user.active ? 'active' : 'inactive'}">
+                            ${user.active ? 'Active' : 'Inactive'}
+                        </span>
+                    </td>
+                    <td>
+                        <button class="btn ${user.active ? 'btn-danger' : 'btn-success'}" 
+                                onclick="toggleUserStatus('${user.id}')">
+                            ${user.active ? 'Disable' : 'Enable'}
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function loadProductsTable() {
+            const products = productManager.getAllProducts();
+            const tableBody = document.getElementById('productsTableBody');
+
+            if (products.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="6" class="text-center">No products found</td></tr>';
+                return;
+            }
+
+            tableBody.innerHTML = products.map(product => {
+                const merchant = users.find(u => u.id === product.merchantId);
+                return `
+                    <tr>
+                        <td><img src="${product.image}" alt="${product.name}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;"></td>
+                        <td>${product.name}</td>
+                        <td>${product.category}</td>
+                        <td>$${product.price.toFixed(2)}</td>
+                        <td>${merchant ? merchant.name : 'Unknown'}</td>
+                        <td>
+                            <button class="btn btn-danger" onclick="removeProduct('${product.productid}')">Remove</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function loadStatistics() {
+            loadCategoryStats();
+            loadPriceStats();
+            loadMerchantStats();
+            loadSystemStats();
+        }
+
+        function loadCategoryStats() {
+            const products = productManager.getAllProducts();
+            const categoryCount = {};
+
+            products.forEach(product => {
+                categoryCount[product.category] = (categoryCount[product.category] || 0) + 1;
+            });
+
+            const categoryStats = document.getElementById('categoryStats');
+            categoryStats.innerHTML = Object.entries(categoryCount)
+                .map(([category, count]) => `
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span>${category}:</span>
+                        <strong>${count}</strong>
+                    </div>
+                `).join('');
+        }
+
+        function loadPriceStats() {
+            const products = productManager.getAllProducts();
+            const priceRanges = {
+                'Under $50': 0,
+                '$50 - $100': 0,
+                '$100 - $500': 0,
+                'Over $500': 0
+            };
+
+            products.forEach(product => {
+                if (product.price < 50) priceRanges['Under $50']++;
+                else if (product.price < 100) priceRanges['$50 - $100']++;
+                else if (product.price < 500) priceRanges['$100 - $500']++;
+                else priceRanges['Over $500']++;
+            });
+
+            const priceStats = document.getElementById('priceStats');
+            priceStats.innerHTML = Object.entries(priceRanges)
+                .map(([range, count]) => `
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span>${range}:</span>
+                        <strong>${count}</strong>
+                    </div>
+                `).join('');
+        }
+
+        function loadMerchantStats() {
+            const products = productManager.getAllProducts();
+            const merchantCount = {};
+
+            products.forEach(product => {
+                merchantCount[product.merchantId] = (merchantCount[product.merchantId] || 0) + 1;
+            });
+
+            const merchantStats = document.getElementById('merchantStats');
+            merchantStats.innerHTML = Object.entries(merchantCount)
+                .map(([merchantId, count]) => {
+                    const merchant = users.find(u => u.id === merchantId);
+                    return `
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span>${merchant ? merchant.name : 'Unknown'}:</span>
+                            <strong>${count} products</strong>
+                        </div>
+                    `;
+                }).join('');
+        }
+
+        function loadSystemStats() {
+            const systemStats = document.getElementById('systemStats');
+            const totalUsers = users.length;
+            const totalProducts = productManager.getAllProducts().length;
+            const avgProductsPerMerchant = Math.round(totalProducts / users.filter(u => u.role === 'merchant').length) || 0;
+
+            systemStats.innerHTML = `
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span>Total Accounts:</span>
+                    <strong>${totalUsers}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span>Total Products:</span>
+                    <strong>${totalProducts}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span>Avg Products/Merchant:</span>
+                    <strong>${avgProductsPerMerchant}</strong>
+                </div>
+            `;
+        }
+
+        function toggleUserStatus(userId) {
+            const user = users.find(u => u.id === userId);
+            if (!user) return;
+
+            // Don't allow disabling admin accounts
+            if (user.role === 'admin') {
+                showNotification('Cannot disable admin accounts', 'error');
+                return;
+            }
+
+            // Silent toggle with immediate feedback
+            const action = user.active ? 'disabled' : 'enabled';
+            user.active = !user.active;
+
+            showNotification(`${user.name} ${action} successfully`, 'success');
+            loadUsersTable();
+            updateStatistics();
+        }
+
+        function removeProduct(productId) {
+            const product = productManager.getProductById(productId);
+            if (!product) return;
+
+            // Silent removal with feedback
+            if (productManager.deleteProduct(productId)) {
+                showNotification(`"${product.name}" removed successfully`, 'success');
+                loadProductsTable();
+                updateStatistics();
+            } else {
+                showNotification('Error removing product', 'error');
+            }
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.textContent = message;
+
+            Object.assign(notification.style, {
+                position: 'fixed',
+                top: '20px',
+                right: '20px',
+                padding: '1rem',
+                borderRadius: '4px',
+                color: 'white',
+                backgroundColor: type === 'success' ? '#28a745' : type === 'error' ? '#dc3545' : '#007bff',
+                zIndex: '9999',
+                opacity: '0',
+                transition: 'opacity 0.3s ease'
+            });
+
+            document.body.appendChild(notification);
+            setTimeout(() => notification.style.opacity = '1', 100);
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                setTimeout(() => document.body.removeChild(notification), 300);
+            }, 3000);
+        }
+
+        // Initialize dashboard when page loads
+        document.addEventListener('DOMContentLoaded', initAdminDashboard);
+    </script>
+
+    <style>
+        .tab-content {
+            margin-top: 2rem;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        .status-badge.active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-badge.inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .role-user {
+            background: #007bff;
+        }
+
+        .role-merchant {
+            background: #28a745;
+        }
+
+        .role-admin {
+            background: #dc3545;
+        }
+    </style>
+</body>
+
+</html>

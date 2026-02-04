@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merchant Dashboard - Shoply</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <header class="dashboard-header">
+            <div class="nav-brand">
+                <h1>Shoply - Merchant</h1>
+            </div>
+            <div class="user-info">
+                <span id="userName">Loading...</span>
+                <span id="userRole" class="user-role">MERCHANT</span>
+                <button class="btn btn-primary" onclick="toggleAddProductForm()">Add Product</button>
+                <button class="btn btn-danger" onclick="logout()">Logout</button>
+            </div>
+        </header>
+
+        <main class="dashboard-content">
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <h3>My Products</h3>
+                    <div class="stat-number" id="productCount">0</div>
+                </div>
+                <div class="dashboard-card">
+                    <h3>Total Revenue</h3>
+                    <div class="stat-number" id="totalRevenue">$0.00</div>
+                </div>
+                <div class="dashboard-card">
+                    <h3>Categories</h3>
+                    <div class="stat-number" id="categoryCount">0</div>
+                </div>
+            </div>
+
+            <!-- Add Product Form -->
+            <div id="addProductForm" class="form-container" style="display: none;">
+                <h3>Add New Product</h3>
+                <form id="productForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="productName">Product Name:</label>
+                            <input type="text" id="productName" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="productCategory">Category:</label>
+                            <select id="productCategory" name="category" required>
+                                <option value="">Select Category</option>
+                                <option value="Electronics">Electronics</option>
+                                <option value="Clothing">Clothing</option>
+                                <option value="Footwear">Footwear</option>
+                                <option value="Home">Home</option>
+                                <option value="Accessories">Accessories</option>
+                                <option value="Books">Books</option>
+                                <option value="Sports">Sports</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="productPrice">Price ($):</label>
+                            <input type="number" id="productPrice" name="price" step="0.01" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="productImage">Image URL:</label>
+                            <input type="url" id="productImage" name="image"
+                                placeholder="https://example.com/image.jpg">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="productDescription">Description:</label>
+                        <textarea id="productDescription" name="description" rows="3" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary">Add Product</button>
+                        <button type="button" class="btn btn-secondary" onclick="cancelAddProduct()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Products List -->
+            <div class="table-container">
+                <h3>My Products</h3>
+                <table class="table" id="productsTable">
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsTableBody">
+                        <!-- Products will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- Edit Product Modal -->
+    <div id="editProductModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Product</h3>
+                <button class="modal-close" onclick="closeEditModal()">&times;</button>
+            </div>
+            <form id="editProductForm">
+                <input type="hidden" id="editProductId">
+                <div class="form-group">
+                    <label for="editProductName">Product Name:</label>
+                    <input type="text" id="editProductName" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="editProductCategory">Category:</label>
+                    <select id="editProductCategory" name="category" required>
+                        <option value="Electronics">Electronics</option>
+                        <option value="Clothing">Clothing</option>
+                        <option value="Footwear">Footwear</option>
+                        <option value="Home">Home</option>
+                        <option value="Accessories">Accessories</option>
+                        <option value="Books">Books</option>
+                        <option value="Sports">Sports</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editProductPrice">Price ($):</label>
+                    <input type="number" id="editProductPrice" name="price" step="0.01" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="editProductImage">Image URL:</label>
+                    <input type="url" id="editProductImage" name="image">
+                </div>
+                <div class="form-group">
+                    <label for="editProductDescription">Description:</label>
+                    <textarea id="editProductDescription" name="description" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">Update Product</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/products.js"></script>
+    <script src="../js/role-guard.js"></script>
+    <script>
+        // Merchant Dashboard Specific Code
+        let currentUser = null;
+
+        async function initMerchantDashboard() {
+            currentUser = authManager.getCurrentUser();
+
+            // Wait for product manager to load
+            await productManager.init();
+
+            // Load merchant products
+            loadMerchantProducts();
+
+            // Update statistics
+            updateMerchantStats();
+
+            // Setup form handlers
+            setupFormHandlers();
+        }
+
+        function loadMerchantProducts() {
+            const products = productManager.getProductsByMerchant(currentUser.id);
+            const tableBody = document.getElementById('productsTableBody');
+
+            if (products.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="5" class="text-center">No products found. Add your first product!</td></tr>';
+                return;
+            }
+
+            tableBody.innerHTML = products.map(product => `
+                <tr>
+                    <td><img src="${product.image}" alt="${product.name}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;"></td>
+                    <td>${product.name}</td>
+                    <td>${product.category}</td>
+                    <td>$${product.price.toFixed(2)}</td>
+                    <td>
+                        <button class="btn btn-secondary" onclick="editProduct('${product.productid}')">Edit</button>
+                        <button class="btn btn-danger" onclick="deleteProduct('${product.productid}')">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateMerchantStats() {
+            const products = productManager.getProductsByMerchant(currentUser.id);
+            const categories = [...new Set(products.map(p => p.category))];
+            const totalRevenue = products.reduce((sum, p) => sum + p.price, 0); // Simplified calculation
+
+            document.getElementById('productCount').textContent = products.length;
+            document.getElementById('categoryCount').textContent = categories.length;
+            document.getElementById('totalRevenue').textContent = `$${totalRevenue.toFixed(2)}`;
+        }
+
+        function setupFormHandlers() {
+            // Add product form
+            document.getElementById('productForm').addEventListener('submit', handleAddProduct);
+
+            // Edit product form
+            document.getElementById('editProductForm').addEventListener('submit', handleEditProduct);
+        }
+
+        function toggleAddProductForm() {
+            const form = document.getElementById('addProductForm');
+            const isVisible = form.style.display !== 'none';
+
+            if (isVisible) {
+                form.style.display = 'none';
+            } else {
+                form.style.display = 'block';
+                document.getElementById('productForm').reset();
+            }
+        }
+
+        function cancelAddProduct() {
+            document.getElementById('addProductForm').style.display = 'none';
+            document.getElementById('productForm').reset();
+        }
+
+        async function handleAddProduct(event) {
+            event.preventDefault();
+
+            const formData = new FormData(event.target);
+            const productData = {
+                name: formData.get('name'),
+                category: formData.get('category'),
+                price: parseFloat(formData.get('price')),
+                image: formData.get('image') || 'https://via.placeholder.com/300x200/cccccc/ffffff?text=No+Image',
+                description: formData.get('description')
+            };
+
+            const newProduct = productManager.addProduct(productData);
+
+            if (newProduct) {
+                showNotification('Product added successfully!', 'success');
+                loadMerchantProducts();
+                updateMerchantStats();
+                cancelAddProduct();
+            } else {
+                showNotification('Error adding product', 'error');
+            }
+        }
+
+        function editProduct(productId) {
+            const product = productManager.getProductById(productId);
+            if (!product) return;
+
+            // Check if this merchant owns the product
+            if (product.merchantId !== currentUser.id) {
+                showNotification('You can only edit your own products', 'error');
+                return;
+            }
+
+            // Populate edit form
+            document.getElementById('editProductId').value = product.productid;
+            document.getElementById('editProductName').value = product.name;
+            document.getElementById('editProductCategory').value = product.category;
+            document.getElementById('editProductPrice').value = product.price;
+            document.getElementById('editProductImage').value = product.image;
+            document.getElementById('editProductDescription').value = product.description;
+
+            // Show modal
+            document.getElementById('editProductModal').classList.add('active');
+        }
+
+        function closeEditModal() {
+            document.getElementById('editProductModal').classList.remove('active');
+            document.getElementById('editProductForm').reset();
+        }
+
+        async function handleEditProduct(event) {
+            event.preventDefault();
+
+            const productId = document.getElementById('editProductId').value;
+            const formData = new FormData(event.target);
+
+            const productData = {
+                name: formData.get('name'),
+                category: formData.get('category'),
+                price: parseFloat(formData.get('price')),
+                image: formData.get('image'),
+                description: formData.get('description')
+            };
+
+            const updatedProduct = productManager.updateProduct(productId, productData);
+
+            if (updatedProduct) {
+                showNotification('Product updated successfully!', 'success');
+                loadMerchantProducts();
+                updateMerchantStats();
+                closeEditModal();
+            } else {
+                showNotification('Error updating product', 'error');
+            }
+        }
+
+        function deleteProduct(productId) {
+            const product = productManager.getProductById(productId);
+            if (!product) return;
+
+            // Check if this merchant owns the product
+            if (product.merchantId !== currentUser.id) {
+                showNotification('You can only delete your own products', 'error');
+                return;
+            }
+
+            // Silent deletion with undo option
+            if (productManager.deleteProduct(productId)) {
+                showNotification(`"${product.name}" deleted successfully`, 'success');
+                loadMerchantProducts();
+                updateMerchantStats();
+            } else {
+                showNotification('Error deleting product', 'error');
+            }
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.textContent = message;
+
+            Object.assign(notification.style, {
+                position: 'fixed',
+                top: '20px',
+                right: '20px',
+                padding: '1rem',
+                borderRadius: '4px',
+                color: 'white',
+                backgroundColor: type === 'success' ? '#28a745' : type === 'error' ? '#dc3545' : '#007bff',
+                zIndex: '9999',
+                opacity: '0',
+                transition: 'opacity 0.3s ease'
+            });
+
+            document.body.appendChild(notification);
+            setTimeout(() => notification.style.opacity = '1', 100);
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                setTimeout(() => document.body.removeChild(notification), 300);
+            }, 3000);
+        }
+
+        // Initialize dashboard when page loads
+        document.addEventListener('DOMContentLoaded', initMerchantDashboard);
+    </script>
+</body>
+
+</html>

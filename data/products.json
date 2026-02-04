@@ -1,0 +1,76 @@
+{
+  "products": [
+    {
+      "productid": "prod1",
+      "name": "Wireless Headphones",
+      "category": "Electronics",
+      "price": 99.99,
+      "merchantId": "merchant1",
+      "image": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=300&h=200&fit=crop&crop=center",
+      "description": "High-quality wireless headphones with noise cancellation"
+    },
+    {
+      "productid": "prod2",
+      "name": "Smartphone",
+      "category": "Electronics",
+      "price": 699.99,
+      "merchantId": "merchant1",
+      "image": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=300&h=200&fit=crop&crop=center",
+      "description": "Latest smartphone with advanced features"
+    },
+    {
+      "productid": "prod3",
+      "name": "Laptop",
+      "category": "Electronics",
+      "price": 1299.99,
+      "merchantId": "merchant1",
+      "image": "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=300&h=200&fit=crop&crop=center",
+      "description": "Powerful laptop for work and gaming"
+    },
+    {
+      "productid": "prod4",
+      "name": "Cotton T-Shirt",
+      "category": "Clothing",
+      "price": 24.99,
+      "merchantId": "merchant2",
+      "image": "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=300&h=200&fit=crop&crop=center",
+      "description": "Comfortable cotton t-shirt in various colors"
+    },
+    {
+      "productid": "prod5",
+      "name": "Jeans",
+      "category": "Clothing",
+      "price": 79.99,
+      "merchantId": "merchant2",
+      "image": "https://images.unsplash.com/photo-1542272604-787c3835535d?w=300&h=200&fit=crop&crop=center",
+      "description": "Classic fit jeans made from premium denim"
+    },
+    {
+      "productid": "prod6",
+      "name": "Running Shoes",
+      "category": "Footwear",
+      "price": 129.99,
+      "merchantId": "merchant2",
+      "image": "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=300&h=200&fit=crop&crop=center",
+      "description": "Comfortable running shoes for daily exercise"
+    },
+    {
+      "productid": "prod7",
+      "name": "Coffee Maker",
+      "category": "Home",
+      "price": 89.99,
+      "merchantId": "merchant1",
+      "image": "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=300&h=200&fit=crop&crop=center",
+      "description": "Automatic coffee maker with programmable timer"
+    },
+    {
+      "productid": "prod8",
+      "name": "Backpack",
+      "category": "Accessories",
+      "price": 49.99,
+      "merchantId": "merchant2",
+      "image": "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=300&h=200&fit=crop&crop=center",
+      "description": "Durable backpack perfect for travel and work"
+    }
+  ]
+}
